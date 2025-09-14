@@ -9,8 +9,8 @@ import {v4 as uuid} from "uuid"
 export class ParsedExcel {
   constructor(private readonly parser: ExcelParserService) {}
 
-  async execute(filePath: string): Promise<ExcelFileEntity> {
-    const saleItems: SaleItem[] = await this.parser.parse(filePath);
+  async execute(arrayBuffer: ArrayBuffer): Promise<ExcelFileEntity> {
+    const saleItems: SaleItem[] = await this.parser.parse(arrayBuffer);
     return new ExcelFileEntity(uuid(), saleItems);
   }
 }

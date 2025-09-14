@@ -4,6 +4,7 @@ import { TelegramUpdate } from './telegram-update';
 import { session } from 'telegraf';
 import { ConfigService } from '@nestjs/config';
 import { ConfigurationModule } from '../../config/config.module';
+import { UploadSalesPlanScene } from './scenes/upload-sales-plan.scene';
 
 
 @Module({
@@ -17,6 +18,6 @@ import { ConfigurationModule } from '../../config/config.module';
       }),
     }),
   ],
-  providers: [TelegramUpdate],
+  providers: [TelegramUpdate, UploadSalesPlanScene],
 })
 export class TelegramModule {}

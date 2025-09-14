@@ -6,9 +6,11 @@ import CellValue from 'exceljs/index';
 @Injectable()
 export class ExcelParserService {
 
-  async parse(filePAth: string): Promise<SaleItem[]> {
+  async parse(buffer: ArrayBuffer): Promise<SaleItem[]> {
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.readFile(filePAth);
+
+    await workbook.xlsx.load(buffer); // <-- читаем из буфера
+
 
     const sheet = workbook.worksheets[0];
     const items: SaleItem[] = [];

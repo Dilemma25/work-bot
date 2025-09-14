@@ -1,5 +1,5 @@
 // telegram/telegram.update.ts
-import { Ctx, On, Update, Start, InjectBot } from 'nestjs-telegraf';
+import { Ctx, On, Update, Start, InjectBot, Command } from 'nestjs-telegraf';
 import { Context, Telegraf } from 'telegraf';
 import { Message } from 'typegram'
 import { OnModuleInit } from '@nestjs/common';
@@ -7,7 +7,7 @@ import { OnModuleInit } from '@nestjs/common';
 import * as ExcelJS from 'exceljs'
 import CellValue from 'exceljs/index';
 import { fileURLToPath } from 'node:url';
-
+import type { SceneContext } from 'telegraf/scenes';
 import * as path from "path"
 import axios from 'axios';
 import * as fs from 'fs';
@@ -18,10 +18,18 @@ import * as os from 'os';
 export class TelegramUpdate {
 
   constructor(@InjectBot() private readonly bot: Telegraf<Context> ) {
-    this.bot.telegram.setMyCommands([{
-      command: "/start",
-      description: "Starts the bot",
-    }]);
+    this.bot.telegram.setMyCommands(
+      [
+        {
+          command: "/start",
+          description: "Starts the bot",
+        },
+        {
+          command: "/started",
+          description: "Start the bot 2",
+        }
+      ]
+    );
   }
 
 
@@ -32,8 +40,10 @@ export class TelegramUpdate {
     );
   }
 
-
-
+  @Command('started')
+  async onStarted(ctx: SceneContext) {
+    await ctx.scene.enter('upload-sales-plan')
+  }
 
   // обработка документов (Excel)
   @On('document')
@@ -47,8 +57,16 @@ export class TelegramUpdate {
     }
 
     // 1. Скачать файл
-    const fileLink = (await ctx.telegram.getFileLink(file.file_id)).href;
-    const workbook = await this.parseTelegramFile(fileLink);
+    // const fileLink = (await ctx.telegram.getFileLink(file.file_id)).href;
+
+    const fileId = message.document.file_id
+    // Получаем файл через Telegram API как Buffer
+    const fileLink = await ctx.telegram.getFileLink(fileId);
+    const response = await fetch(fileLink.href);
+
+    const arrayBuffer = await response.arrayBuffer();
+
+    const workbook = await this.parseTelegramFile(arrayBuffer);
 
     // // 2. Передать в юзкейс парсинга
     // const excelFile = await this.parseExcel.execute(fileLink.href);
@@ -111,14 +129,10 @@ export class TelegramUpdate {
     return items;
   }
 
-  private async parseTelegramFile(fileUrl: string): Promise<ExcelJS.Workbook> {
-    const tempFilePath = path.join(os.tmpdir(), `telegram_file_${Date.now()}.xlsx`);
-    const response = await axios.get(fileUrl, { responseType: 'arraybuffer' });
-    fs.writeFileSync(tempFilePath, response.data);
-
+  private async parseTelegramFile(arrayBuffer: ArrayBuffer): Promise<ExcelJS.Workbook> {
     const workbook = new ExcelJS.Workbook();
     try {
-      await workbook.xlsx.readFile(tempFilePath);
+      await workbook.xlsx.load(arrayBuffer);
     } catch (err) {
       console.warn('Ошибка при чтении графики, продолжаем без графики', err);
     }
@@ -126,8 +140,6 @@ export class TelegramUpdate {
     if (!workbook.worksheets.length) {
       throw new Error('В файле Excel нет листов');
     }
-
-    fs.unlinkSync(tempFilePath);
 
     return workbook;
   }
