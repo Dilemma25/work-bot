@@ -1,0 +1,13 @@
+services:
+
+  work-bot:
+    build:
+      context: ./bot
+      target: base
+    env_file:
+      - ".env"
+    volumes:
+      - ./bot:/app
+    ports:
+      - "3000:3000"
+    command: ["npm", "run", "start:dev"]
