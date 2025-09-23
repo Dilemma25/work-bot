@@ -1,10 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TelegrafModule } from 'nestjs-telegraf';
-import { TelegramUpdate } from './telegram-update';
+import { TelegramMain } from './telegram-main';
 import { session } from 'telegraf';
 import { ConfigService } from '@nestjs/config';
 import { ConfigurationModule } from '../../config/config.module';
-import { UploadSalesPlanScene } from './scenes/upload-sales-plan.scene';
 
 
 @Module({
@@ -14,10 +13,15 @@ import { UploadSalesPlanScene } from './scenes/upload-sales-plan.scene';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         token: configService.getOrThrow<string>('telegram.token'),
-        middlewares: [session()]
+        middlewares: [
+          session(),
+        ]
       }),
     }),
   ],
-  providers: [TelegramUpdate, UploadSalesPlanScene],
+  providers: [
+    TelegramMain,
+  ],
+
 })
 export class TelegramModule {}
