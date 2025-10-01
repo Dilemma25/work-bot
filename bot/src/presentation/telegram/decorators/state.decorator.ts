@@ -17,7 +17,6 @@ export function State(requiredState: BOT_STATES) {
       const ctx: FsmContext = args.find((a: any) => a?.session?.state);
       const next: Function = args.find((a: any) => typeof  a === 'function');
 
-
       if (!ctx) {
         console.warn('State decorator: ctx not found');
         return;

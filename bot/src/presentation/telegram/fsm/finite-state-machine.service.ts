@@ -4,7 +4,7 @@ import { BOT_STATES } from './bot-states.enum';
 
 export class FsmService {
   static getState(ctx: FsmContext): BOT_STATES {
-    return ctx.session?.state ?? BOT_STATES.idle;
+    return ctx.session?.state ?? BOT_STATES.Idle;
   }
 
   static setState(ctx: FsmContext, newState: BOT_STATES): void {

@@ -1,16 +1,16 @@
-import { COMMANDS } from './commands.enum';
+import { BOT_COMMANDS } from './commands.enum';
 
 export const CommandsList = [
   {
-    command: '/' + COMMANDS.Start,
+    command: '/' + BOT_COMMANDS.Start,
     description: 'Starts the bot',
   },
   {
-    command: '/' + COMMANDS.UpdatePlan,
+    command: '/' + BOT_COMMANDS.UpdatePlan,
     description: 'updating plan',
   },
   {
-    command: '/' + COMMANDS.SendSales,
-    description: 'send sales per turn',
+    command: '/' + BOT_COMMANDS.SendSales,
+    description: 'send daily-sales per turn',
   },
 ];

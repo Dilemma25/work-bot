@@ -1,5 +1,5 @@
 export enum BOT_STATES {
-  idle = 'idle',
-  waitingForPlan = 'waitingForPlan',
-  waitingForSales = 'waitingForSales',
+  Idle = 'idle',
+  WaitingForPlan = 'waitingForPlan',
+  WaitingForSales = 'waitingForSales',
 }
